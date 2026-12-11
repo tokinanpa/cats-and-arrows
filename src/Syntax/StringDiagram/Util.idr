@@ -53,11 +53,11 @@ parseListOrSingPat t = parseListPat t <|> parseSinglePat t
 export
 parseLam : TTImp -> Elab (List (Maybe String), TTImp)
 parseLam
-  t@(ILam _ MW ExplicitArg (Just _) _
+  t@(ILam _ (Just MW) ExplicitArg (Just _) _
     (ICase _ [] (IVar _ _) _ [PatClause _ ls exp])) = (,exp) <$> parseListOrSingPat ls
-parseLam (ILam _ MW ExplicitArg (Just $ UN $ Basic var) _ exp) = pure ([Just var], exp)
-parseLam (ILam _ MW ExplicitArg (Just $ UN Underscore) _ exp) = pure ([Nothing], exp)
-parseLam (ILam _ MW ExplicitArg Nothing _ exp) = pure ([Nothing], exp)
+parseLam (ILam _ (Just MW) ExplicitArg (Just $ UN $ Basic var) _ exp) = pure ([Just var], exp)
+parseLam (ILam _ (Just MW) ExplicitArg (Just $ UN Underscore) _ exp) = pure ([Nothing], exp)
+parseLam (ILam _ (Just MW) ExplicitArg Nothing _ exp) = pure ([Nothing], exp)
 parseLam t@(ILam {}) = failAt (getFC t) "Invalid string pattern"
 parseLam t = failAt (getFC t) "Expected string pattern"
 
