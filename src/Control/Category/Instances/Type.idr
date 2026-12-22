@@ -261,11 +261,6 @@ namespace CocartesianR
   Typ : CocartesianR
   Typ = MkCocartesianR Typ Either (W0 Void)
 
-namespace ClosedR
-  public export
-  Typ : ClosedR
-  Typ = MkClosedR Typ Pair TypHom (W0 ())
-
 namespace BimonoidalR
   public export
   Typ : BimonoidalR
@@ -285,3 +280,13 @@ namespace DistributiveR
   public export
   Typ : DistributiveR
   Typ = MkDistributiveR Typ Either Pair (W0 Void) (W0 ())
+
+namespace ClosedR
+  public export
+  Typ : ClosedR
+  Typ = MkClosedR Typ Pair TypHom (W0 ())
+
+namespace CartesianClosedR
+  public export
+  Typ : CartesianClosedR
+  Typ = MkCartesianClosedR Typ Pair TypHom (W0 ())
