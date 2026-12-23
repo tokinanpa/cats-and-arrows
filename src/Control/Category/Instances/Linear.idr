@@ -130,8 +130,12 @@ public export
 MonSymmetric Linear LPair (W0 ()) where
   permute {xs=[]} [] = id
   permute {xs=[_]} [_] = id
-  permute p = MkLinear $ assert_linear $ \xs => fromHList $ permuteHList p $ toHList xs
+  permute p = MkLinear $ assertLinear $ \xs => fromHList $ permuteHList p $ toHList xs
     where
+      -- A version of `assert_linear` that computes at compile time
+      assertLinear : (a -> b) -> (1 _ : a) -> b
+      assertLinear f = replace {p = id} (believe_me $ Refl {x = a -> b}) f
+
       toHList : {ts : _} -> (TenSeq LPair (W0 ()) ts).runW0 -> All Wrap0.runW0 ts
       toHList {ts=[]} () = []
       toHList {ts=[_]} x = [x]
