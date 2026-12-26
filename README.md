@@ -32,8 +32,8 @@
   - [ ] Eilenberg-Moore categories
 - [ ] Free category constructions:
   - [X] `FreeMonoidal`
-  - [ ] `FreeBraided`
-  - [ ] `FreeCartesian`
+  - [X] `FreeBraided`
+  - [X] `FreeCartesian`
   - [ ] `FreeCocartesian`
   - [ ] `FreeCartesianClosed`
   - [ ] `FreeBimonoidal`

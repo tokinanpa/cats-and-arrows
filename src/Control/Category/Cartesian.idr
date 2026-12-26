@@ -7,6 +7,7 @@ import Control.Category.Braided
 import Data.Morphisms
 import Data.Fin
 import Data.List
+import public Data.Swizzle
 import Data.Vect
 
 %default total
@@ -90,17 +91,6 @@ proj @{c@(MkCartesian{})} {xs=[_,_]} (FS FZ) = projr
 proj @{c@(MkCartesian{})} {xs=_::_::_} FZ = projl
 proj @{c@(MkCartesian{})} {xs=_::_::_} (FS x) = proj x . projr
 
-||| A compact representation of a function out of a tensor product
-||| sequence of size `n`. Used to rearrange/"swizzle" tensor products.
-public export
-Swizzle : (n : Nat) -> Type
-Swizzle n = List (Fin n)
-
-||| Apply a `Swizzle` to a list, rearranging its elements.
-public export
-swizzleList : (xs : List a) -> Swizzle (length xs) -> List a
-swizzleList xs sw = map (index' xs) sw
-
 ||| Apply a `Swizzle` to a tensor product sequence.
 public export
 swizzle : Cartesian cat ten i => {xs : _} ->
@@ -128,8 +118,8 @@ namespace MonSymmetric
   [FromCartesian] {ten,i : _} -> Cartesian cat ten i => MonSymmetric cat ten i
       using Braided.FromCartesian where
     permute p =
-      let invt = toList $ permSeq $ inverse p
-      in replace {p = cat _ . TenSeq ten i} (believe_me $ Refl {x=()}) (swizzle invt)
+      replace {p = cat _ . TenSeq ten i} (believe_me $ Refl {x=()})
+        (swizzle $ fromPermutation p)
 
 
 -- These instances should not be used unless necessary, as they have

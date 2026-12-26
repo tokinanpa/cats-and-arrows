@@ -222,6 +222,11 @@ permuteHList p xs =
 -- Laws
 ------------------------------------------------------------
 
+export
+lengthConcat : (xs,ys : List a) -> length (xs ++ ys) = length xs + length ys
+lengthConcat [] ys = Refl
+lengthConcat (x :: xs) ys = cong S $ lengthConcat xs ys
+
 -- As with the definitions of the operations themselves, we mostly
 -- cheat these for now with `believe_me`.
 
@@ -323,6 +328,11 @@ permuteVectId : (xs : Vect n a) -> permuteVect Permutation.identity xs = xs
 permuteVectId xs = believe_me $ Refl {x=xs}
 
 export
+permuteVectMap : (p : Permutation n) -> (f : a -> b) -> (xs : Vect n a) ->
+                  permuteVect p (map f xs) = map f (permuteVect p xs)
+permuteVectMap p f xs = believe_me $ Refl {x = map f (permuteVect p xs)}
+
+export
 permuteVectComp : (p,q : Permutation n) -> (xs : Vect n a) ->
                   permuteVect (compose p q) xs = permuteVect p (permuteVect q xs)
 permuteVectComp p q xs = believe_me $ Refl {x = permuteVect (compose p q) xs}
@@ -337,6 +347,11 @@ permuteListId : (xs : List a) -> permuteList xs Permutation.identity = xs
 permuteListId xs = believe_me $ Refl {x=xs}
 
 export
+permuteListMap : {0 f : a -> b} -> (xs : List a) -> (p : Permutation $ length xs) ->
+                  permuteList (map f xs) (rewrite lengthMap {f} xs in p) = map f (permuteList xs p)
+permuteListMap xs p = believe_me $ Refl {x = map f (permuteList xs p)}
+
+export
 permuteListLength : (xs : List a) -> (p : Permutation _) -> length (permuteList xs p) = length xs
 permuteListLength xs p = believe_me $ Refl {x = length xs}
 
@@ -345,3 +360,9 @@ permuteListComp : (xs : List a) -> (p,q : Permutation _) ->
                   permuteList xs (compose p q)
                   = permuteList (permuteList xs q) (rewrite permuteListLength xs q in p)
 permuteListComp xs p q = believe_me $ Refl {x = permuteList xs (compose p q)}
+
+export
+permuteListHoriz : (xs : List a) -> (p : Permutation $ length xs) ->
+                    (ys : List a) -> (q : Permutation $ length ys) ->
+                    permuteList xs p ++ permuteList ys q = permuteList (xs ++ ys) (rewrite lengthConcat xs ys in horiz p q)
+permuteListHoriz xs p ys q = believe_me $ Refl {x = permuteList xs p ++ permuteList ys q}
