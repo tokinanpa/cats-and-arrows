@@ -89,10 +89,12 @@ Semigroupoid <-- Category <-- Monoidal <-- Braided <-- Cartesian
 The full hierarchy diagram is below.
 
 A particular benefit of this arrangement is that it lifts the restriction that
-arrows must embed regular functions. That requirement is sequestered into the
-`Promonad` interface; all other interfaces can be used with categories that have
-no relation to ordinary functions. In fact, they don't even have to be defined
-on types! Effectively any DSL can be represented with these interfaces.
+the model must embed regular functions (that is, that a function
+`arrow : (a -> b) -> p a b` must be defined). That requirement is sequestered
+into the `Promonad` interface; every interface up to `Cartesian` can be used
+with categories that have no relation to ordinary functions. In fact, they don't
+even have to be defined on types! Effectively any DSL can be represented with
+these interfaces.
 
 ### For anyone else
 
