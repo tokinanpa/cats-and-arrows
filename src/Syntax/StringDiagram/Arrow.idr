@@ -132,11 +132,11 @@ arrowImpl impl t = do
     stringLam : List (ArrowVar, Bool) -> TTImp -> TTImp
     stringLam [] t = `(\_ => ~t)
     stringLam [(_,False)] t = `(\_ => ~t)
-    stringLam [(v,True)] t = ILam EmptyFC MW ExplicitArg (Just $ UN $ Basic v.name) (Implicit EmptyFC False) t
+    stringLam [(v,True)] t = ILam EmptyFC (Just MW) ExplicitArg (Just $ UN $ Basic v.name) (Implicit EmptyFC False) t
     stringLam ns t = `(\ ~(stringBind ns) => ~t)
 
     stringLamMN : Name -> List (ArrowVar, Bool) -> TTImp -> TTImp
-    stringLamMN mn [] t = ILam EmptyFC MW ExplicitArg (Just mn) (Implicit EmptyFC False) t
+    stringLamMN mn [] t = ILam EmptyFC (Just MW) ExplicitArg (Just mn) (Implicit EmptyFC False) t
     stringLamMN mn ns t = `(\ (Builtins.MkPair ~(IBindVar EmptyFC mn) ~(stringBind ns)) => ~t)
 
     mkEither : (i,n : Nat) -> TTImp -> TTImp
@@ -147,13 +147,13 @@ arrowImpl impl t = do
     arrowImplLam : (ct,ar,ch : TTImp) -> SnocList TTImp -> List ArrowVar -> TTImp -> Elab (SnocList TTImp)
     arrowImpl' : (ct,ar,ch : TTImp) -> SnocList TTImp -> List ArrowVar -> TTImp -> Elab (SnocList TTImp)
 
-    arrowImplLam ct ar ch ts [] (ILam _ MW ExplicitArg Nothing _ rest) =
+    arrowImplLam ct ar ch ts [] (ILam _ (Just MW) ExplicitArg Nothing _ rest) =
       arrowImpl' ct ar ch (ts :< `(Control.Arrow.arrow @{~ar} {a=_,b=_} (\_ => Builtin.MkUnit))) [] rest
-    arrowImplLam ct ar ch ts [] (ILam _ MW ExplicitArg (Just $ UN $ Basic var) ty rest) =
+    arrowImplLam ct ar ch ts [] (ILam _ (Just MW) ExplicitArg (Just $ UN $ Basic var) ty rest) =
       arrowImpl' ct ar ch ts [MkAVar var ty] rest
-    arrowImplLam ct ar ch ts strings (ILam _ MW ExplicitArg Nothing _ rest) =
+    arrowImplLam ct ar ch ts strings (ILam _ (Just MW) ExplicitArg Nothing _ rest) =
       arrowImpl' ct ar ch (ts :< `(Control.Arrow.arrow @{~ar} {a=_,b=_} Builtin.snd)) strings rest
-    arrowImplLam ct ar ch ts strings (ILam _ MW ExplicitArg (Just $ UN $ Basic var) ty rest) =
+    arrowImplLam ct ar ch ts strings (ILam _ (Just MW) ExplicitArg (Just $ UN $ Basic var) ty rest) =
       if any (\v => v.name == var) strings
       then do
         let used = map (\v => v.name /= var) strings
@@ -164,7 +164,7 @@ arrowImpl impl t = do
                       ~(pair $ map name strings'))))
           strings' rest
       else arrowImpl' ct ar ch ts (MkAVar var ty :: strings) rest
-    arrowImplLam ct ar ch ts strings (ILam _ MW ExplicitArg (Just $ MN var _) ty rest) = do
+    arrowImplLam ct ar ch ts strings (ILam _ (Just MW) ExplicitArg (Just $ MN var _) ty rest) = do
       arrowImpl' ct ar ch ts (MkAVar var ty :: strings) rest
     arrowImplLam _ _ _ _ _ (ILam fc {}) = failAt fc "Invalid lambda"
     arrowImplLam _ _ _ _ _ t = failAt (getFC t) "Expected lambda expression or binding pattern"
